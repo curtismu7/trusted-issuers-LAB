@@ -2,6 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Json from "./components/JsonPane.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TrustDiagram from "./TrustDiagram.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
+
+// The Real-or-mock modal's lines (it replaced the simulation banner). Real here only turns on the read-only issuer discovery probe; everything else stays simulated.
+export const MODE_LINES = {
+  mock: "SIMULATED: every token here is minted and checked inside this app with its own keys; nothing calls PingOne, PingFederate, Privilege or any tenant. Each claim says where it comes from.",
+  real: "The issuer discovery probe can fetch one https issuer you type, read-only, one request at a time. The matrix, the tokens and every check are still simulated, minted and checked inside this app.",
+};
 
 const STATUS_LABEL = {
   supported: "Supported",
@@ -158,10 +165,6 @@ export default function App() {
         <div className="banner banner--error" role="alert" data-testid="load-error">{loadError}</div>
       )}
 
-      {info?.simulated && (
-        <div className="banner" data-testid="sim-banner">{info.banner}</div>
-      )}
-
       <TrustDiagram surfaces={surfaces} />
 
       <main className="inspector">
@@ -296,6 +299,7 @@ export default function App() {
       <footer className="statusline">
         <span data-testid="reset-note">{resetNote}</span>
       </footer>
+      <ModeModal mode={info?.source === "real" ? "real" : "mock"} lines={MODE_LINES} suppress={!info} storageKey="ti-mode" />
     </div>
   );
 }

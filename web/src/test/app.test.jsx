@@ -65,10 +65,11 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("App: the matrix and the run", () => {
-  test("renders the surfaces, issuers of the first surface, cell status and the simulation banner", async () => {
+  test("renders the surfaces, issuers of the first surface and cell status, with no simulation banner", async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("cell-status")).toBeInTheDocument());
-    expect(screen.getByTestId("sim-banner")).toHaveTextContent("SIMULATED");
+    expect(screen.queryByTestId("sim-banner")).toBeNull();
+    expect(document.querySelector(".banner:not(.banner--error)")).toBeNull();
     expect(screen.getByTestId("surface-p1-exchange")).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("issuer-p1-env")).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("cell-status")).toHaveTextContent("Supported");
@@ -183,5 +184,56 @@ describe("App: the matrix and the run", () => {
     await waitFor(() => expect(screen.queryByTestId("verdict")).toBeNull());
     expect(resetHit).toBe(true);
     expect(screen.getByTestId("reset-note")).toHaveTextContent("2 runs cleared");
+  });
+});
+
+describe("Real-or-mock modal", () => {
+  const routes = (info, extra = {}) => ({ "/api/info": info, "/api/data": DATA, ...Object.fromEntries(DATA_IDS.map((id) => [`/api/data/${id}`, SETS[id]])), ...extra });
+  beforeEach(() => sessionStorage.clear());
+
+  test("opens on MOCK with the SIMULATED line, and the old banner is gone", async () => {
+    render(<App />);
+    const m = await screen.findByTestId("mode-modal");
+    expect(m).toHaveAttribute("data-mode", "mock");
+    expect(m).toHaveTextContent(/^MOCK/);
+    expect(m).toHaveTextContent(/SIMULATED: every token here is minted and checked inside this app with its own keys/);
+    expect(m).toHaveTextContent(/nothing calls PingOne, PingFederate, Privilege or any tenant/);
+    expect(m).toHaveTextContent(/Each claim says where it comes from/);
+    expect(screen.queryByTestId("sim-banner")).toBeNull();
+  });
+
+  test("closes on Got it and stays closed after a same-session reload", async () => {
+    const first = render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    first.unmount();
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("cell-status")).toBeInTheDocument());
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
+
+  test("opens on REAL when the lab is in Real, naming what is real and what stays simulated; it waits for /api/info so MOCK never flashes first", async () => {
+    globalThis.fetch = fakeFetch(routes({ ...INFO, source: "real", realAvailable: true }));
+    const inner = globalThis.fetch;
+    let release; const gate = new Promise((r) => { release = r; });
+    globalThis.fetch = (u, o) => (u === "/api/info" ? gate.then(() => inner(u, o)) : inner(u, o));
+    render(<App />);
+    await new Promise((r) => { setTimeout(r, 30); });
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+    release();
+    const m = await screen.findByTestId("mode-modal");
+    expect(m).toHaveAttribute("data-mode", "real");
+    expect(m).toHaveTextContent(/^REAL/);
+    expect(m).toHaveTextContent(/discovery probe/);
+    expect(m).toHaveTextContent(/still simulated/);
+  });
+
+  test("switching Mock to Real shows REAL even though MOCK was dismissed", async () => {
+    globalThis.fetch = fakeFetch(routes({ ...INFO, realAvailable: true }, { "/api/mode": () => ({ ...INFO, source: "real", realAvailable: true }) }));
+    render(<App />);
+    fireEvent.click(await screen.findByTestId("mode-modal-ok"));
+    fireEvent.change(screen.getByTestId("mode-select"), { target: { value: "real" } });
+    const m = await screen.findByTestId("mode-modal");
+    expect(m).toHaveAttribute("data-mode", "real");
   });
 });

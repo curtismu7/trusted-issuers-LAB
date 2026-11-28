@@ -16,6 +16,15 @@ const PINS = {
   "src/top-menu/top-menu.css": "ebddfcadc0e17bfebc981317a2720ddfe319818e7af1e268dae77826c5940651",
 };
 
+describe("vendored mode-modal (the Real-or-mock modal)", () => {
+  test("ModeModal.jsx and mode-modal.css match mode-modal.sha256 byte for byte, and the pin lists exactly those two", () => {
+    const dir = path.join(root, "src/mode-modal");
+    const pins = readFileSync(path.join(dir, "mode-modal.sha256"), "utf8").split("\n").filter((l) => l && !l.startsWith("#")).map((l) => l.split(/\s+/));
+    expect(pins.map(([, f]) => f).sort()).toEqual(["ModeModal.jsx", "mode-modal.css"]);
+    for (const [hash, file] of pins) expect(createHash("sha256").update(readFileSync(path.join(dir, file))).digest("hex"), file).toBe(hash);
+  });
+});
+
 describe("vendored pins", () => {
   for (const [file, pin] of Object.entries(PINS)) {
     test(`${file} matches its shared source`, () => {
