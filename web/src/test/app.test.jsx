@@ -225,7 +225,18 @@ describe("Real-or-mock modal", () => {
     expect(m).toHaveAttribute("data-mode", "real");
     expect(m).toHaveTextContent(/^REAL/);
     expect(m).toHaveTextContent(/discovery probe/);
+    expect(m).toHaveTextContent(/one https issuer URL/);
+    expect(m).toHaveTextContent(/no credential and no redirects/);
     expect(m).toHaveTextContent(/still simulated/);
+    expect(m).not.toHaveTextContent(/you type/);
+  });
+
+  test("when /api/info fails the mode is unknown: no modal, the load error shows, never a wrong MOCK", async () => {
+    globalThis.fetch = fakeFetch({});
+    render(<App />);
+    await screen.findByTestId("load-error");
+    await new Promise((r) => { setTimeout(r, 30); });
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   test("switching Mock to Real shows REAL even though MOCK was dismissed", async () => {
