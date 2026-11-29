@@ -93,7 +93,7 @@ Tokens are shown raw and labelled MOCK-ISSUED (this is education). Nothing in th
 
 **Mock** (the default) needs nothing and makes no outbound call. A guard blocks every lookup and connect that is not loopback, with a self-test, and a test asserts zero attempts.
 
-**Real** is optional and owner-run. Set `TI_REAL_PROBE=1` in the `.env` beside `docker-compose.yml`. It is a read-only probe: for one https issuer URL you type and confirm, it fetches the discovery document (OIDC, then RFC 8414) and compares the Issuer string you would paste with the document's `issuer`, character for character. No redirects, 64 KB and 5 s caps, no private addresses, no credentials. Real is off in the Docker image until you set it.
+**Real** is optional and owner-run. Set `TI_REAL_PROBE=1` in the `.env` beside `docker-compose.yml`. It is a read-only probe: for one https issuer URL you type and confirm, it fetches the discovery document (OIDC, then RFC 8414) and compares the Issuer string you would paste with the document's `issuer`, character for character. No redirects, 64 KB and 5 s caps, no private addresses, no credentials. The page's "Probe this issuer" button cannot send a URL or a confirm (it sends the picked issuer's name, which the server refuses as not a URL), so today the probe is reachable only by `POST /api/probe` with `{ issuer, confirm: true }`. Real is off in the Docker image until you set it.
 
 ## Safety
 

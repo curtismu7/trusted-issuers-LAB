@@ -225,10 +225,11 @@ describe("Real-or-mock modal", () => {
     expect(m).toHaveAttribute("data-mode", "real");
     expect(m).toHaveTextContent(/^REAL/);
     expect(m).toHaveTextContent(/discovery probe/);
-    expect(m).toHaveTextContent(/one https issuer URL/);
-    expect(m).toHaveTextContent(/no credential and no redirects/);
-    expect(m).toHaveTextContent(/still simulated/);
+    expect(m).toHaveTextContent(/sends the issuer's name, not a URL/);
+    expect(m).toHaveTextContent(/nothing leaves this machine from this page/);
+    expect(m).toHaveTextContent(/simulated, minted and checked inside this app/);
     expect(m).not.toHaveTextContent(/you type/);
+    expect(m).not.toHaveTextContent(/after a confirm/);
   });
 
   test("when /api/info fails the mode is unknown: no modal, the load error shows, never a wrong MOCK", async () => {
