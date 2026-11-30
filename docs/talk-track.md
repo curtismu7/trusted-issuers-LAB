@@ -13,5 +13,5 @@ Four minutes, Mock mode. Say first: "SIMULATED: every token here is minted and c
 ## Notes for the presenter
 
 - Docker: `docker compose up --build` → http://127.0.0.1:7815. Lab proxy: `/trusted-issuers/`.
-- Real mode is an optional read-only issuer probe (`TI_REAL_PROBE=1` in the app's own `.env`); without it the toggle answers 409 — say "the matrix and checks are unaffected".
+- Real mode is an optional read-only issuer probe (`TI_REAL_PROBE=1` in the app's own `.env`; the page's probe button cannot send a URL yet, so do not demo it); without it the toggle answers 409 — say "the matrix and checks are unaffected".
 - Paste-a-token and a break-it mutation are mutually exclusive; the picker disables itself.

@@ -23,9 +23,10 @@ Inspector layout per `shared/STANDALONE-UI-PATTERNS.md` §6:
   cell status, verdict chip (pass/refused from the result), the trustConfig the
   check ran against, and the run's entry in the Runs list (`/api/runs` count).
 
-Shell, banner, chips, buttons, tabs per the pattern doc; theme tokens only;
-usable at 375px; dark and light both work. Simulation banner first on the page
-(text from `/api/info.simulated`).
+Shell, chips, buttons, tabs per the pattern doc; theme tokens only;
+usable at 375px; dark and light both work. The page opens on the Real-or-mock
+modal (it replaced the first-on-the-page simulation banner, 2026-11-28); its
+MOCK line is the text of `/api/info.banner`, the API still carries it.
 
 ## Acceptance criteria (each a runnable check)
 1. `docker compose up` serves the page at `/` (not the "has not been built"

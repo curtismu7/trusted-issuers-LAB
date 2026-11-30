@@ -1,5 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 
+// The Real-or-mock modal opens on every fresh session: the page tests start with it dismissed (the modal's own tests clear these keys).
+beforeEach(() => { try { sessionStorage.setItem("ti-mode-seen-mock", "1"); sessionStorage.setItem("ti-mode-seen-real", "1"); } catch { /* no sessionStorage */ } });
+afterEach(() => { try { sessionStorage.clear(); } catch { /* no sessionStorage */ } });
+
 // A very large payload path in JsonPane reads layout; jsdom has none, so give it the few browser APIs it reads.
 class RO { observe() {} unobserve() {} disconnect() {} }
 globalThis.ResizeObserver = globalThis.ResizeObserver || RO;

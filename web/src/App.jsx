@@ -2,6 +2,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Json from "./components/JsonPane.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TrustDiagram from "./TrustDiagram.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
+
+// The Real-or-mock modal's lines (it replaced the simulation banner). Real here only turns on the read-only issuer discovery probe (server/src/probe.js), and the page's probe button cannot send a URL or confirm, so it cannot reach it; everything else stays simulated. mode={null} until /api/info answers, so MOCK never flashes first.
+export const MODE_LINES = {
+  mock: "SIMULATED: every token here is minted and checked inside this app with its own keys; nothing calls PingOne, PingFederate, Privilege or any tenant. Each claim says where it comes from.",
+  real: "Real adds an issuer discovery probe panel, but its button sends the issuer's name, not a URL, so the server refuses it and nothing leaves this machine from this page. The matrix, tokens and checks are simulated, minted and checked inside this app.",
+};
 
 const STATUS_LABEL = {
   supported: "Supported",
@@ -144,7 +151,7 @@ export default function App() {
             value: info?.source === "real" ? "real" : "mock",
             onChange: (v) => post("/api/mode", { source: v }).then(setInfo).catch(() => {}),
             realAvailable: info ? info.realAvailable === true : null,
-            realHint: "Real mode needs TI_REAL_PROBE=1 in this app's own .env. Everything here is simulated either way.",
+            realHint: "Real mode needs TI_REAL_PROBE=1 in this app's own .env. Everything here is simulated either way, except the read-only issuer probe.",
           }}
           theme={{ value: theme, onChange: setTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
@@ -156,10 +163,6 @@ export default function App() {
 
       {loadError && (
         <div className="banner banner--error" role="alert" data-testid="load-error">{loadError}</div>
-      )}
-
-      {info?.simulated && (
-        <div className="banner" data-testid="sim-banner">{info.banner}</div>
       )}
 
       <TrustDiagram surfaces={surfaces} />
@@ -265,7 +268,7 @@ export default function App() {
               {info?.realAvailable === true ? (
                 <div className="real">
                   <h2 className="h2">Issuer discovery probe <span className="tichip tichip--ok">REAL</span></h2>
-                  <p className="muted">Read-only: fetches the issuer's discovery document and keys from your own network. Nothing is minted or stored.</p>
+                  <p className="muted">Read-only: fetches one issuer's discovery document (a second well-known address if the first has none) and compares its issuer string with the one it was asked for. No keys are fetched; nothing is minted or stored.</p>
                   <button type="button" className="" onClick={runProbe} disabled={probeBusy} data-testid="probe-run">{probeBusy ? "Probing…" : "Probe this issuer"}</button>
                   {probeError && <p className="error" role="alert" data-testid="probe-error">{probeError}</p>}
                   {probe && <Json value={probe} label="Probe result" testId="probe" />}
@@ -296,6 +299,7 @@ export default function App() {
       <footer className="statusline">
         <span data-testid="reset-note">{resetNote}</span>
       </footer>
+      <ModeModal mode={info ? (info.source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="ti-mode" />
     </div>
   );
 }
