@@ -13,7 +13,7 @@ const PINS = {
   "src/components/JsonPane.jsx": "23b77832335718e30b6f62322f520ac6ada3d84be703316fa805b72bede4b48b",
   "src/components/JsonPane.css": "1e794d9470cf3b42d82b99927fcdcc41e5f61024afac92c926cae7afb66a8fbc",
   "src/top-menu/TopMenu.jsx": "80c2796c5b62ee3989cf218077b455e21a7e88d04dc66fd49d034249ef34a9da",
-  "src/top-menu/top-menu.css": "ebddfcadc0e17bfebc981317a2720ddfe319818e7af1e268dae77826c5940651",
+  "src/top-menu/top-menu.css": "0d8b2662a1263dbe6a8b83f394969274497334f31f7fedf2cb5717b27bc8c180",
 };
 
 describe("vendored mode-modal (the Real-or-mock modal)", () => {
