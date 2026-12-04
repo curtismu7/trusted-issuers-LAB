@@ -14,7 +14,7 @@ const PINS = {
   "src/components/JsonPane.css": "1e794d9470cf3b42d82b99927fcdcc41e5f61024afac92c926cae7afb66a8fbc",
   "src/top-menu/TopMenu.jsx": "80c2796c5b62ee3989cf218077b455e21a7e88d04dc66fd49d034249ef34a9da",
   "src/top-menu/top-menu.css": "ebddfcadc0e17bfebc981317a2720ddfe319818e7af1e268dae77826c5940651",
-  "src/components/ShelfLink.jsx": "061921418812b339ad1321bbe0108f4119dec7f144ba6363e16b15a8bf7296d0",
+  "src/components/ShelfLink.jsx": "8e15e630bb4e894ad6eb9d9a012fac2aeeb2b13f39deed2a3871e1ad9639f07d",
 };
 
 describe("vendored mode-modal (the Real-or-mock modal)", () => {
