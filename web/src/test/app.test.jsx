@@ -264,6 +264,14 @@ describe("App: the Shelf link", () => {
     expect(within(header).getAllByRole("link", { name: "Shelf" })).toHaveLength(1);
   });
 
+  test("asks /api/shelf with the lab cookie (credentials same-origin), so behind the lab-proxy this lab answers, not the Demo Shelf", async () => {
+    globalThis.fetch = fakeFetch(routes({ shelfUrl: "https://shelf.example:8443/demo-shelf" }));
+    render(<App />);
+    await waitFor(() => expect(globalThis.fetch.mock.calls.some(([u]) => u === "/api/shelf")).toBe(true));
+    const [, init] = globalThis.fetch.mock.calls.find(([u]) => u === "/api/shelf");
+    expect(init).toMatchObject({ credentials: "same-origin" });
+  });
+
   test("without a shelf URL there is no link, never a broken one", async () => {
     globalThis.fetch = fakeFetch(routes({ shelfUrl: null }));
     render(<App />);

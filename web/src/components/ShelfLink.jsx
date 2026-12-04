@@ -13,13 +13,17 @@ import React from "react";
  *   headers (optional) extra request headers merged into the fetch (e.g. { "X-Workspace-Id": ... }
  *         for apps whose tests assert their standard headers on every request the page makes).
  *   className (optional) extra classes; the base class "shelf-link" is styled by the shared stylesheet
+ *
+ * The request sends cookies (credentials "same-origin", 2026-12-04, as TopMenu's shelf prop since #893): behind the
+ * lab-proxy the lab cookie routes /api/shelf to this lab, which answers with its own SHELF_URL. Without cookies the
+ * Demo Shelf answered instead, with its root URL (which still redirects to the shelf).
  */
 export default function ShelfLink({ url, traceparent, headers, className = "" }) {
   const [href, setHref] = React.useState(url ?? null);
   React.useEffect(() => {
     if (url) { setHref(url); return undefined; }
     let alive = true;
-    const init = { credentials: "omit", headers: { Accept: "application/json", ...(headers ?? {}), ...(traceparent ? { traceparent: traceparent() } : {}) } };
+    const init = { credentials: "same-origin", headers: { Accept: "application/json", ...(headers ?? {}), ...(traceparent ? { traceparent: traceparent() } : {}) } };
     fetch("/api/shelf", init)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (alive && d?.shelfUrl) setHref(d.shelfUrl); })
