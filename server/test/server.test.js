@@ -46,6 +46,13 @@ test('GET /api/health answers demo-health/1 and says ready', async () => {
   assert.equal((await fetch(`${base}/api/health`, { method: 'POST' })).status, 405);
 });
 
+test('GET /api/shelf answers the Demo Shelf URL from SHELF_URL (trailing slash trimmed), and null when unset', async () => {
+  const set = await start({ env: { SHELF_URL: 'https://shelf.example:8443/demo-shelf/' } });
+  assert.deepEqual(await (await fetch(`${set.base}/api/shelf`)).json(), { shelfUrl: 'https://shelf.example:8443/demo-shelf' });
+  const unset = await start();
+  assert.deepEqual(await (await fetch(`${unset.base}/api/shelf`)).json(), { shelfUrl: null });
+});
+
 test('a host name the lab does not answer to is refused', async () => {
   const { base } = await start();
   const r = await raw(base, { path: '/api/info', headers: { host: 'evil.example' } });

@@ -249,3 +249,26 @@ describe("Real-or-mock modal", () => {
     expect(m).toHaveAttribute("data-mode", "real");
   });
 });
+
+// The header's Shelf link back to the Demo Shelf (owner, 2026-12-03): <ShelfLink/> in the TopMenu asks GET /api/shelf, which answers from SHELF_URL.
+describe("App: the Shelf link", () => {
+  const routes = (shelf) => ({ "/api/info": INFO, "/api/data": DATA, ...Object.fromEntries(DATA_IDS.map((id) => [`/api/data/${id}`, SETS[id]])), "/api/shelf": shelf });
+
+  test("shows once in the header and opens the Demo Shelf in a new tab", async () => {
+    globalThis.fetch = fakeFetch(routes({ shelfUrl: "https://shelf.example:8443/demo-shelf" }));
+    render(<App />);
+    const header = document.querySelector("header");
+    const link = await within(header).findByRole("link", { name: "Shelf" });
+    expect(link).toHaveAttribute("href", "https://shelf.example:8443/demo-shelf");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(within(header).getAllByRole("link", { name: "Shelf" })).toHaveLength(1);
+  });
+
+  test("without a shelf URL there is no link, never a broken one", async () => {
+    globalThis.fetch = fakeFetch(routes({ shelfUrl: null }));
+    render(<App />);
+    await waitFor(() => expect(globalThis.fetch.mock.calls.some(([u]) => u === "/api/shelf")).toBe(true));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("link", { name: "Shelf" })).toBeNull();
+  });
+});
