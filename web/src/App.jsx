@@ -3,6 +3,7 @@ import Json from "./components/JsonPane.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TrustDiagram from "./TrustDiagram.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
+import ShelfLink from "./components/ShelfLink.jsx";
 
 // The Real-or-mock modal's lines (it replaced the simulation banner). Real here only turns on the read-only issuer discovery probe (server/src/probe.js), and the page's probe button cannot send a URL or confirm, so it cannot reach it; everything else stays simulated. mode={null} until /api/info answers, so MOCK never flashes first.
 export const MODE_LINES = {
@@ -158,7 +159,9 @@ export default function App() {
           postman={{ repo: "curtismu7/trusted-issuers-LAB", slug: "trusted-issuers-lab" }}
           help={{ href: "https://github.com/curtismu7/trusted-issuers-LAB#readme" }}
           onReset={resetServer}
-        />
+        >
+          <ShelfLink />
+        </TopMenu>
       </header>
 
       {loadError && (

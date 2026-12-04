@@ -10,6 +10,7 @@ import { runChecks } from './checks.js';
 import { allPassed } from './doctor.js';
 import { HttpError, badRequest, errorHandler } from './errors.js';
 import { createHealth } from './health.js';
+import { mountShelfRoute } from './shelfLink.js';
 import { createMode } from './mode.js';
 import { install as installNetguard, report as netguardReport, lastSelfTest, selfTest } from './netguard.js';
 import { probeIssuer } from './probe.js';
@@ -60,6 +61,10 @@ export function createApp({ env = process.env, probeOptions = {}, now } = {}) {
 
   const health = createHealth({ demoId: 'trusted-issuers', demoName: 'Trusted Issuers LAB', version: PKG.version, runChecks: () => runChecks({ env }), allPassed });
   app.use('/api/health', health.router);
+  // GET /api/shelf: the Demo Shelf URL for the header's Shelf link (shared/shelf-link-server; SHELF_URL, null when unset).
+  const shelf = express.Router();
+  mountShelfRoute(shelf, { env });
+  app.use('/api', shelf);
 
   app.get('/api/info', (_req, res) => res.json({
     app: 'trusted-issuers', name: 'Trusted Issuers LAB', tier: 'Tester', version: PKG.version,

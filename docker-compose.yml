@@ -12,6 +12,8 @@ services:
       - PORT=7818
       - HOST=0.0.0.0
       - TI_IN_DOCKER=1
+      # The header's Shelf link (GET /api/shelf). A container cannot read ~/Development/.env.
+      - SHELF_URL=${SHELF_URL:-https://local.ping-devops.com:8443/demo-shelf}
       - LAB_ALLOWED_HOSTS=localhost,127.0.0.1,local.ping-devops.com,trusted-issuers,trusted-issuers.local.ping-devops.com,trusted-issuers-lab.local.ping-devops.com
       # Real mode (owner only, off by default): a read-only issuer discovery probe. Set TI_REAL_PROBE=1 in the .env beside this file.
       - TI_REAL_PROBE=${TI_REAL_PROBE:-}

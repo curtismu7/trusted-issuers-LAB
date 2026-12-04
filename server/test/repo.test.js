@@ -70,9 +70,9 @@ test('the shelf entry is portable and honest', () => {
   assert.equal(e.catalogId, null, 'no catalog row matches this app');
 });
 
-test('the vendored health.js and doctor.js are unchanged', () => {
+test('the vendored health.js, doctor.js and shelfLink.js are unchanged', () => {
   const pins = Object.fromEntries(read('server/src/vendored.sha256').split('\n').filter(Boolean).map((l) => l.split(/\s+/).reverse()));
-  for (const f of ['health.js', 'doctor.js']) assert.equal(createHash('sha256').update(readFileSync(path.join(root, 'server/src', f))).digest('hex'), pins[f], `${f} was edited`);
+  for (const f of ['health.js', 'doctor.js', 'shelfLink.js']) assert.equal(createHash('sha256').update(readFileSync(path.join(root, 'server/src', f))).digest('hex'), pins[f], `${f} was edited`);
 });
 
 test('no AI attribution in any file (the pattern is built from pieces so this file does not match itself)', () => {
