@@ -43,7 +43,8 @@ const DATA = { sets: DATA_IDS };
 const CHECK_OK = { input: { issuer: "p1-env", surface: "p1-exchange", mutation: "none", tokenType: "t", pasted: false }, now: 1,
   cell: CELLS[0], trustConfig: { trustedIssuer: { issuer: "https://x.example" } }, token: { raw: "a.b.c", label: "mock" },
   header: { alg: "RS256", typ: "JWT", kid: "k1" }, claims: { iss: "https://x.example" }, verdict: "accepted",
-  checks: [{ pass: true }, { pass: true }], response: { http: 200, body: {} }, lesson: "The baseline: every check passes.",
+  // the API's real shape (server/src/verify.js): each check carries status, not pass
+  checks: [{ id: "type", status: "pass" }, { id: "form", status: "pass" }], response: { http: 200, body: {} }, lesson: "The baseline: every check passes.",
   expected: { verdict: "accepted" }, matchesExpected: true };
 
 function fakeFetch(routes) {
@@ -101,6 +102,18 @@ describe("App: the matrix and the run", () => {
     fireEvent.click(screen.getByTestId("run"));
     await screen.findByTestId("verdict");
     expect(seen.mutation).toBe("tampered-signature");
+  });
+
+  test("the checks-passed counter reads the API's check status, so an accepted run shows every check", async () => {
+    globalThis.fetch = fakeFetch({
+      "/api/info": INFO, "/api/data": DATA, ...Object.fromEntries(DATA_IDS.map((id) => [`/api/data/${id}`, SETS[id]])),
+      "/api/check": CHECK_OK,
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("run")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("run"));
+    await screen.findByTestId("verdict");
+    expect(screen.getByTestId("verdict-line")).toHaveTextContent("2/2 checks passed");
   });
 
   test("an na cell disables Run and says why; its issuer still shows in the tree", async () => {
