@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Json from "./components/JsonPane.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TrustDiagram from "./TrustDiagram.jsx";
+import ChatPanel from "./components/ChatPanel.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 import ShelfLink from "./components/ShelfLink.jsx";
 
@@ -169,6 +170,8 @@ export default function App() {
       )}
 
       <TrustDiagram surfaces={surfaces} />
+
+      <ChatPanel mode={info?.source ?? "mock"} />
 
       <main className="inspector">
         <nav className="panel tree" aria-label="Trust surfaces and issuers" data-testid="tree">
