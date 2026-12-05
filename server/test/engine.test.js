@@ -33,7 +33,7 @@ test('every issuer, every surface, every break-it: the result is what data/break
     }
   }
   assert.deepEqual(wrong, []);
-  assert.equal(runs, 14 * (17 * 4 + 5));
+  assert.equal(runs, 15 * (17 * 4 + 5));
 });
 
 test('the audience, redeemer and resource a token is made for match the surfaces\' default settings', () => {

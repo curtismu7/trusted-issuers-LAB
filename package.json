@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Who trusts whom: four places a token from another issuer is trusted (PingOne token exchange, PingOne Authorize, PingOne Privilege, PingFederate ID-JAG), fourteen issuer types, and when to use each. Mock only: real RS256 checks on tokens this app mints itself. No tenant, no outbound network.",
+  "description": "Who trusts whom: four places a token from another issuer is trusted (PingOne token exchange, PingOne Authorize, PingOne Privilege, PingFederate ID-JAG), fifteen issuer types, and when to use each. Mock only: real RS256 checks on tokens this app mints itself. No tenant, no outbound network.",
   "license": "MIT",
   "workspaces": [
     "server",

@@ -1,6 +1,6 @@
 # Trusted Issuers LAB
 
-**Tier: Tester.** Who trusts whom. A token from another issuer is trusted in four different places, with four different settings, and people mix them up. This lab puts them side by side: the four places, fourteen kinds of issuer, what each pairing needs, and when to use which. Mock only. It mints its own tokens, signs them with its own keys and checks them with real RS256 verification, so you can break one thing at a time and see which check catches it.
+**Tier: Tester.** Who trusts whom. A token from another issuer is trusted in four different places, with four different settings, and people mix them up. This lab puts them side by side: the four places, fifteen kinds of issuer, what each pairing needs, and when to use which. Mock only. It mints its own tokens, signs them with its own keys and checks them with real RS256 verification, so you can break one thing at a time and see which check catches it.
 
 Repo: https://github.com/curtismu7/trusted-issuers-LAB
 
@@ -15,7 +15,7 @@ Repo: https://github.com/curtismu7/trusted-issuers-LAB
 | **C** | PingOne Privilege: Federated Identity (API name NonHumanIdentity) | An agent's or workload's own platform token, with no stored secret. |
 | **D** | PingFederate: an IdP connection per trusted issuer (ID-JAG) | An identity assertion for a signed-in person, issued by another IdP. |
 
-Fourteen issuers: another PingOne environment, PingFederate, PingAM, Okta, Auth0, Microsoft Entra ID (v1.0 and v2.0), a generic RFC 9068 server, a Kubernetes API server, AWS EKS OIDC, GitHub Actions, GitLab CI, SPIFFE/SPIRE, the Privilege Docker sensor (self-signed) and your own signer. That is 56 pairings, and every one has a status, an evidence tag, a source and the exact configuration you would enter.
+Fifteen issuers: another PingOne environment, PingFederate, PingAM, Okta, Auth0, Microsoft Entra ID (v1.0 and v2.0), a generic RFC 9068 server, a Kubernetes API server, AWS EKS OIDC, AWS IAM outbound identity federation, GitHub Actions, GitLab CI, SPIFFE/SPIRE, the Privilege Docker sensor (self-signed) and your own signer. That is 60 pairings, and every one has a status, an evidence tag, a source and the exact configuration you would enter.
 
 ## Evidence: nothing here is stated without a source
 

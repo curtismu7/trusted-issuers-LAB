@@ -29,14 +29,15 @@ const STATUSES = ['supported', 'configurable', 'not-proven', 'na', 'unknown'];
 const URL_HOST = /\b[a-z][a-z0-9+.-]*:\/\/([^/\s:"'<>)\]]+)/gi;
 const hostOk = (h) => /\.(example|invalid)$/i.test(h);
 
-// Iterative walk over every string in a value, with its path.
+// Iterative walk over every string in a value, with its path. Object keys are walked too (isKey), so a host hidden in a
+// key is caught the same way as one in a value; the only keys exempt are an issuer's claim names (see the host rule).
 function* strings(root, base) {
   const stack = [[root, base]];
   while (stack.length) {
     const [v, p] = stack.pop();
-    if (typeof v === 'string') yield [v, p];
+    if (typeof v === 'string') yield [v, p, false];
     else if (Array.isArray(v)) v.forEach((x, i) => stack.push([x, `${p}[${i}]`]));
-    else if (v && typeof v === 'object') for (const k of Object.keys(v)) stack.push([v[k], `${p}.${k}`]);
+    else if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (typeof k === 'string') yield [k, p, true]; stack.push([v[k], `${p}.${k}`]); }
   }
 }
 
@@ -193,11 +194,14 @@ export function validateData(data = DATA) {
 
   // ---- hosts: only .example or .invalid, apart from the vendor's public documentation links
   for (const [file, value] of Object.entries(data)) {
-    for (const [text, where] of strings(value, file)) {
+    for (const [text, where, isKey] of strings(value, file)) {
       for (const m of text.matchAll(URL_HOST)) {
         const host = m[1].replace(/\/$/, '');
-        const isDocsLink = /^sources\.sources\[\d+\]\.where$/.test(where) && host === 'docs.pingidentity.com';
-        if (!hostOk(host) && !isDocsLink) bad(`${where}: host "${host}" is not on .example or .invalid`);
+        const isDocsLink = /^sources\.sources\[\d+\]\.where$/.test(where) && ['docs.pingidentity.com', 'docs.aws.amazon.com'].includes(host);
+        // "https://sts.amazonaws.com/" is a claim NAME inside an issuer's claims map (a JWT claim namespace from AWS's
+        // docs), not a host this lab ever calls. Allowed only as a key there; the same string as a value still fails.
+        const isIssuerClaimKey = isKey && /^issuers\.issuers\[\d+\]\.claims(\.[^[\s.]+)*$/.test(where) && host === 'sts.amazonaws.com';
+        if (!hostOk(host) && !isDocsLink && !isIssuerClaimKey) bad(`${where}: host "${host}" is not on .example or .invalid`);
       }
     }
   }

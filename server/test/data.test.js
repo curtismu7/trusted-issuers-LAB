@@ -10,24 +10,24 @@ test('the shipped data has no problems', () => {
   assert.deepEqual(validateData(), []);
 });
 
-test('four surfaces, fourteen issuers, and a cell for every pair', () => {
+test('four surfaces, fifteen issuers, and a cell for every pair', () => {
   assert.equal(DATA.surfaces.surfaces.length, 4);
-  assert.equal(DATA.issuers.issuers.length, 14);
-  assert.equal(DATA.matrix.cells.length, 56);
+  assert.equal(DATA.issuers.issuers.length, 15);
+  assert.equal(DATA.matrix.cells.length, 60);
   const pairs = new Set(DATA.matrix.cells.map((c) => `${c.issuer}|${c.surface}`));
-  assert.equal(pairs.size, 56);
+  assert.equal(pairs.size, 60);
 });
 
 test('the evidence census adds up to the matrix', () => {
   const census = evidenceCensus();
-  assert.equal(Object.values(census).reduce((a, b) => a + b, 0), 56);
+  assert.equal(Object.values(census).reduce((a, b) => a + b, 0), 60);
   assert.ok(census.docs > 0 && census.measured > 0 && census['lab-reading'] > 0 && census.deck > 0 && census.unverified > 0);
 });
 
 test('every issuer that a lab shows is joined to a lab that exists', () => {
   const labs = new Set(DATA.seenIn.labs.map((l) => l.id));
   for (const i of DATA.issuers.issuers) for (const l of labsShowing(i.id)) assert.ok(labs.has(l));
-  assert.deepEqual(DATA.issuers.issuers.filter((i) => labsShowing(i.id).length === 0).map((i) => i.id).sort(), ['docker-sensor', 'eks', 'pingam']);
+  assert.deepEqual(DATA.issuers.issuers.filter((i) => labsShowing(i.id).length === 0).map((i) => i.id).sort(), ['aws-sts', 'docker-sensor', 'eks', 'pingam']);
 });
 
 // ---- the validator really does fail on each kind of mistake ----
@@ -98,8 +98,18 @@ test('a real host name fails; .example and .invalid pass', () => {
   assert.ok(has(problemsWith((d) => { d.issuers.issuers[0].typicalAud = 'api://example-app'; }), 'is not on .example or .invalid'), 'a bare scheme host is caught');
 });
 
-test('only the vendor docs host is allowed in a docs source link', () => {
+test('only the vendor docs hosts are allowed in a docs source link', () => {
   assert.ok(has(problemsWith((d) => { d.sources.sources[0].where = 'https://docs.other-vendor.com/page'; }), 'is not on .example or .invalid'));
+  assert.ok(!has(problemsWith((d) => { d.sources.sources[0].where = 'https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOutboundWebIdentityFederationInfo.html'; }), 'is not on .example'), 'docs.aws.amazon.com is allowed as a source link');
+  assert.ok(has(problemsWith((d) => { d.issuers.issuers[0].what = 'Read https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html first'; }), 'is not on .example'), 'docs.aws.amazon.com outside a source link still fails');
+});
+
+test('the AWS claim namespace is allowed only as a key inside an issuer\'s claims', () => {
+  const key = '"https://sts.amazonaws.com/"';
+  assert.ok(!has(problemsWith((d) => { d.issuers.issuers[9].claims[key] = 'x'.repeat(1); }), 'is not on .example'), 'the namespace as a claims key passes');
+  assert.ok(has(problemsWith((d) => { d.issuers.issuers[9].gotchas[0].text = `Claims live under ${key} only`; }), 'is not on .example'), 'the same string as a value fails');
+  assert.ok(has(problemsWith((d) => { d.matrix.cells[0].note = `Pin ${key} as required`; }), 'is not on .example'), 'outside an issuer claims map it fails');
+  assert.ok(has(problemsWith((d) => { d.issuers.issuers[9].claims = { 'https://evil-host.com': 'v', [key]: 'v2' }; }), 'is not on .example'), 'another claim KEY with a real host still fails');
 });
 
 test('a message source we do not know fails', () => {

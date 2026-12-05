@@ -17,6 +17,8 @@ export const REDEEMER_ISSUER = AUDIENCE['pf-idjag'];
 export const RESOURCE = 'https://mcp.example/orders';
 
 const PLATFORM = { k8s: 'kubernetes', eks: 'kubernetes', 'github-actions': 'github_actions', spiffe: 'spiffe', 'docker-sensor': 'docker' };
+// aws-sts stays on the default 'oidc': its token is an ordinary OIDC-shaped JWT (iss/sub/aud plus the sts.amazonaws.com
+// claim namespace), not a platform profile like a k8s service-account token or a GitHub Actions job token.
 export const platformOf = (issuerId) => PLATFORM[issuerId] || 'oidc';
 
 // The first claim an issuer sets that a surface can be told to require.

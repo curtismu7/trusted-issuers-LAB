@@ -357,6 +357,54 @@
       ]
     },
     {
+      "id": "aws-sts",
+      "name": "AWS IAM outbound identity federation",
+      "group": "Workload platform",
+      "what": "An AWS account's outbound identity federation. STS issues a workload token (type AWSIdentity) that an outside party trusts with no stored secret.",
+      "exampleIssuer": "https://sts-issuer.aws-account-1.example",
+      "jwksUrl": "https://sts-issuer.aws-account-1.example/jwks",
+      "pinnedOnly": false,
+      "sub": "arn:aws:iam::111122223333:role/orders-agent",
+      "typicalAud": "https://gateway.example/orders",
+      "claims": {
+        "https://sts.amazonaws.com/": {
+          "principal_id": "arn:aws:iam::111122223333:role/orders-agent"
+        }
+      },
+      "hasIat": true,
+      "hasNbf": false,
+      "shape": {
+        "evidence": "docs",
+        "source": "aws-iam-outbound-federation"
+      },
+      "useWhen": [
+        "A workload on AWS (an agent in an AWS account) calls a Ping-guarded API with no stored secret: its own AWS-issued token is the credential.",
+        "The account already runs agent and workload identity, and an outside party should trust the AWS-issued token directly."
+      ],
+      "gotchas": [
+        {
+          "text": "One issuer URL per AWS account, read with IAM GetOutboundWebIdentityFederationInfo. The feature must be enabled in the account before a token is issued.",
+          "evidence": "docs",
+          "source": "aws-iam-outbound-federation"
+        },
+        {
+          "text": "The same API can mint a JWT-SVID variant instead. That token carries only sub, aud, iss, iat, exp and jti, with the SPIFFE ID as the subject: pin sub and not principal_id for it.",
+          "evidence": "docs",
+          "source": "aws-sdk-getwebidentitytoken"
+        },
+        {
+          "text": "Tags passed to GetWebIdentityToken become custom claims under the sts.amazonaws.com claim namespace.",
+          "evidence": "docs",
+          "source": "aws-iam-outbound-federation"
+        },
+        {
+          "text": "The real issuer string is on the vendor's documentation. The host shown here is a stand-in on .example.",
+          "evidence": "lab-reading",
+          "source": "l-inference"
+        }
+      ]
+    },
+    {
       "id": "github-actions",
       "name": "GitHub Actions",
       "group": "Workload platform",

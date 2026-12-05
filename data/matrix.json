@@ -45,6 +45,11 @@
     { "issuer": "eks", "surface": "privilege-fi", "status": "configurable", "evidence": "measured", "source": "m-priv-2026-10-21", "note": "Two live identities, eks-sensor-a and eks-sensor-b, each trust their cluster's OIDC issuer and pin the pod's service account. Acceptance of a token was not re-run in that note." },
     { "issuer": "eks", "surface": "pf-idjag", "status": "na", "evidence": "lab-reading", "source": "l-id-jag-resource-as", "note": "A service-account token is not an ID-JAG." },
 
+    { "issuer": "aws-sts", "surface": "privilege-fi", "status": "configurable", "evidence": "lab-reading", "source": "l-inference", "note": "Federated Identity takes an OIDC issuer with a JWKS. An AWS STS token on Privilege is not measured." },
+    { "issuer": "aws-sts", "surface": "p1-exchange", "status": "configurable", "evidence": "lab-reading", "source": "l-inference", "note": "Same limits as the EKS issuer: this surface pins only the issuer string and the audiences, not a subject or a claim. Not run." },
+    { "issuer": "aws-sts", "surface": "p1az-oauth", "status": "unknown", "evidence": "unverified", "source": "unsourced", "note": "Not mentioned in the docs. Not run." },
+    { "issuer": "aws-sts", "surface": "pf-idjag", "status": "na", "evidence": "lab-reading", "source": "l-id-jag-resource-as", "note": "An AWS workload token is not an ID-JAG." },
+
     { "issuer": "github-actions", "surface": "p1-exchange", "status": "configurable", "evidence": "lab-reading", "source": "l-inference", "note": "This surface cannot pin repository, workflow or environment, so a job from any repository that can request your audience would be trusted. Prefer Federated Identity for CI." },
     { "issuer": "github-actions", "surface": "p1az-oauth", "status": "unknown", "evidence": "unverified", "source": "unsourced", "note": "Not mentioned in the docs. Not run." },
     { "issuer": "github-actions", "surface": "privilege-fi", "status": "configurable", "evidence": "deck", "source": "d-id4ai-h2-2026", "note": "Per-job CI/CD tokens are a deployment model on slide 40. The sub is composite, so pin repository, workflow and environment with RequiredClaims. Not run on our tenant." },

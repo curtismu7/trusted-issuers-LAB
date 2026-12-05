@@ -84,7 +84,7 @@ test('GET /api/info reports the mode and the counts', async () => {
   const { body } = await json(await fetch(`${base}/api/info`));
   assert.equal(body.source, 'mock'); assert.equal(body.realAvailable, false); assert.equal(body.simulated, true);
   assert.equal(body.tier, 'Tester');
-  assert.deepEqual([body.counts.surfaces, body.counts.issuers, body.counts.cells], [4, 14, 56]);
+  assert.deepEqual([body.counts.surfaces, body.counts.issuers, body.counts.cells], [4, 15, 60]);
   assert.match(body.banner, /SIMULATED/);
 });
 
@@ -111,7 +111,7 @@ test('rule 19: when Real is configured it is the default, and the toggle switche
   assert.equal((await json(await post(base, '/api/mode', { source: 'real' }))).body.source, 'real');
   assert.equal((await json(await fetch(`${base}/api/info`))).body.source, 'real');
   // the data the page reloads after a switch is the same in both modes: the lab's content does not depend on it
-  assert.equal((await json(await fetch(`${base}/api/data/matrix`))).body.cells.length, 56);
+  assert.equal((await json(await fetch(`${base}/api/data/matrix`))).body.cells.length, 60);
 });
 
 test('the data routes serve every set, with the joins the page needs', async () => {
@@ -121,7 +121,7 @@ test('the data routes serve every set, with the joins the page needs', async () 
     assert.equal(r.status, 200, set);
   }
   const issuers = (await json(await fetch(`${base}/api/data/issuers`))).body.issuers;
-  assert.equal(issuers.length, 14);
+  assert.equal(issuers.length, 15);
   assert.deepEqual(issuers.find((i) => i.id === 'pingam').shownIn, []);
   assert.ok(issuers.find((i) => i.id === 'pf').shownIn.includes('pf-privilege-obo-lab'));
   const cells = (await json(await fetch(`${base}/api/data/matrix`))).body.cells;
@@ -138,7 +138,15 @@ test('matrix configs use no real host and show a placeholder, not a key, for a p
   const { base } = await start();
   const cells = (await json(await fetch(`${base}/api/data/matrix`))).body.cells;
   const text = JSON.stringify(cells);
-  for (const m of text.matchAll(/https?:\/\/([^/"\s:]+)/g)) assert.match(m[1], /\.(example|invalid)$/);
+  // The AWS claim namespace is a JWT claim NAME (a key inside the issuer's claims), not a host the lab calls.
+  // As a key it is allowed (only the aws-sts cell carries it); the same string as a value would fail the scan below.
+  assert.doesNotMatch(text, /"https:\/\/sts\.amazonaws\.com\/"(?!:)/, 'the claim namespace appears as a key, never as a value');
+  const withKey = cells.filter((c) => JSON.stringify(c.config).includes('"https://sts.amazonaws.com/":'));
+  assert.deepEqual(withKey.map((c) => `${c.issuer}|${c.surface}`), ['aws-sts|privilege-fi']);
+  for (const m of text.matchAll(/https?:\/\/([^/"\s:]+)/g)) {
+    if (m[1] === 'sts.amazonaws.com') continue; // the allowed claim-name key, asserted above
+    assert.match(m[1], /\.(example|invalid)$/, m[0]);
+  }
   const pinned = cells.find((c) => c.issuer === 'private' && c.surface === 'p1-exchange');
   assert.match(pinned.config.trustedIssuer.jwks, /the issuer's public keys/);
 });

@@ -2,7 +2,7 @@
 
 Four minutes, Mock mode. Say first: "SIMULATED: every token here is minted and checked inside this app with its own keys. Nothing calls PingOne, PingFederate, Privilege or any tenant. Each claim says where it comes from."
 
-1. **The question.** "Who trusts whom? There are four places in the Ping stack where a trusted issuer gets configured — PingOne token exchange, PingOne Authorize external OAuth servers, Privilege Federated Identity, and PingFederate ID-JAG — and fourteen kinds of issuer. That is 56 pairings, and this lab has a status and the exact config for each."
+1. **The question.** "Who trusts whom? There are four places in the Ping stack where a trusted issuer gets configured — PingOne token exchange, PingOne Authorize external OAuth servers, Privilege Federated Identity, and PingFederate ID-JAG — and fifteen kinds of issuer. That is 60 pairings, and this lab has a status and the exact config for each."
 2. **The diagram.** Walk the four nodes: external issuer presents the JWT, the trust surface reads the trusted-issuer config, every check runs in order, accepted or refused. Press **Simulate** and let the walkthrough play; click a box to expand its passport.
 3. **Pick a cell.** Surface D, PingFederate ID-JAG, issuer `pf`. Read the form column: the status chip, the evidence tag, and open "What the evidence tag means" — DOCS, MEASURED, DECK, LAB READING, UNVERIFIED. "Every pairing states its evidence; silent sources are UNVERIFIED."
 4. **Run it clean.** Mutation `none`, **Run check**: accepted, all checks passed, and the JSON pane shows the trust config the check ran against.
