@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { DATA, evidenceCensus, getCell, getIssuer, getSurface, labsForSurface, labsShowing } from './data.js';
 import { defaultConfig } from './config.js';
 import { runCheck } from './check.js';
+import { mountChat } from './chatRoutes.js';
 import { runChecks } from './checks.js';
 import { allPassed } from './doctor.js';
 import { HttpError, badRequest, errorHandler } from './errors.js';
@@ -117,6 +118,7 @@ export function createApp({ env = process.env, probeOptions = {}, now } = {}) {
   }));
 
   app.post('/api/reset', (_req, res) => { const cleared = runs.length; runs.length = 0; res.json({ ok: true, reset: true, cleared }); });
+  mountChat(app, { mode, env });
   app.get('/api/netguard', (_req, res) => res.json({ ...netguardReport(), selfTest: lastSelfTest() }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found', message: 'There is no such API route.' }));
 
