@@ -290,7 +290,7 @@ export default function App() {
               <p className="chips" data-testid="verdict-line">
                 <span className={`tichip ${result.verdict === "accepted" ? "tichip--ok" : "tichip--danger"}`} data-testid="verdict">{result.verdict}</span>
                 <span className={`tichip ${result.matchesExpected ? "tichip--ok" : "tichip--warn"}`} data-testid="matches">matches expectation: {String(result.matchesExpected)}</span>
-                <span className="tichip tichip--info">{result.checks.filter((c) => c.pass).length}/{result.checks.length} checks passed</span>
+                <span className="tichip tichip--info">{result.checks.filter((c) => c.status === "pass").length}/{result.checks.length} checks passed</span>
               </p>
               <p data-testid="lesson">{result.lesson}</p>
               <Json value={result} label="Check result" testId="result" />
