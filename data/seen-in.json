@@ -190,14 +190,17 @@
       ],
       "issuers": [
         "pf",
-        "private"
+        "private",
+        "aws-sts",
+        "eks"
       ],
-      "role": "An agent authenticates to the gateway with a JWT from its own identity platform, holding no gateway secret. The gateway checks signature, issuer, audience, required claims and lifetime. Mock uses its own signer; Real (owner-run) uses PingFederate.",
+      "role": "An agent authenticates to the gateway with a JWT from its own identity platform, holding no gateway secret. The gateway checks signature, issuer, audience, required claims and lifetime. The Mock Issuer choice mints as the mock PingFederate, AWS IAM outbound federation or an AWS EKS service account; Real (owner-run) uses PingFederate.",
       "checkedIn": [
         "workload-identity-LAB/server/src/mockGateway.js",
+        "workload-identity-LAB/server/src/issuers.js",
         "workload-identity-LAB/README.md"
       ],
-      "checkedAtCommit": "8be633f"
+      "checkedAtCommit": "29028e3"
     },
     {
       "lab": "federated-identity-lab",
@@ -323,7 +326,7 @@
       "id": "gap-unshown-issuers",
       "surface": null,
       "lab": "federated-identity-lab",
-      "text": "No lab of ours shows pingam, eks, docker-sensor as an issuer. This atlas is the only place they appear."
+      "text": "No lab of ours shows pingam or docker-sensor as an issuer. This atlas is the only place they appear."
     }
   ]
 }
