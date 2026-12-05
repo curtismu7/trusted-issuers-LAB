@@ -27,7 +27,7 @@ test('the evidence census adds up to the matrix', () => {
 test('every issuer that a lab shows is joined to a lab that exists', () => {
   const labs = new Set(DATA.seenIn.labs.map((l) => l.id));
   for (const i of DATA.issuers.issuers) for (const l of labsShowing(i.id)) assert.ok(labs.has(l));
-  assert.deepEqual(DATA.issuers.issuers.filter((i) => labsShowing(i.id).length === 0).map((i) => i.id).sort(), ['aws-sts', 'docker-sensor', 'eks', 'pingam']);
+  assert.deepEqual(DATA.issuers.issuers.filter((i) => labsShowing(i.id).length === 0).map((i) => i.id).sort(), ['docker-sensor', 'pingam']);
 });
 
 // ---- the validator really does fail on each kind of mistake ----
