@@ -108,7 +108,7 @@
     {
       "id": "matrix",
       "label": "Who trusts whom",
-      "description": "The 4 surfaces \u00d7 14 issuers matrix with evidence tags.",
+      "description": "The 4 surfaces \u00d7 15 issuers matrix with evidence tags.",
       "group": "try-it",
       "action": {
         "type": "route",
